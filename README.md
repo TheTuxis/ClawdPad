@@ -160,6 +160,12 @@ Each item has a `label` and one action:
 
 `shell` items accept an optional `"cwd"`.
 
+### Stats
+
+**Stats → Session / Today / Week** shows model, context size, prompts, tokens and the most used tools. It is
+computed from the transcripts Claude Code keeps on your Mac ([`server/stats.py`](server/stats.py)). Plan usage
+limits and cost are not included.
+
 ### Skills
 
 An item with `"skills": true` fills itself with what Claude Code has on your Mac: skills and commands of the

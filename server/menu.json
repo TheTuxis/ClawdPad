@@ -90,6 +90,23 @@
       ]
     },
     {
+      "label": "Stats",
+      "items": [
+        {
+          "label": "Session",
+          "shell": "python3 \"$CLAWDPAD_DIR/stats.py\" session"
+        },
+        {
+          "label": "Today",
+          "shell": "python3 \"$CLAWDPAD_DIR/stats.py\" today"
+        },
+        {
+          "label": "Week",
+          "shell": "python3 \"$CLAWDPAD_DIR/stats.py\" week"
+        }
+      ]
+    },
+    {
       "label": "Keys",
       "items": [
         {

@@ -97,6 +97,8 @@ def on_event(ev):
         S["last_event"] = now
         if isinstance(ev.get("cwd"), str) and ev["cwd"]:
             S["cwd"] = ev["cwd"]
+        if isinstance(ev.get("transcript_path"), str):
+            S["transcript"] = ev["transcript_path"]
         if name == "SessionStart":
             set_state("idle")
             S["hist"] = []
@@ -418,7 +420,9 @@ def _format_output(text):
 
 def _run_worker(node, cwd):
     try:
-        env = dict(os.environ, CLAUDE_CWD=cwd)
+        with LOCK:
+            transcript = S.get("transcript", "")
+        env = dict(os.environ, CLAUDE_CWD=cwd, CLAUDE_TRANSCRIPT=transcript, CLAWDPAD_DIR=_HERE)
         p = subprocess.run(node["shell"], shell=True, cwd=cwd, env=env, timeout=RUN_TIMEOUT,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         status = "ok" if p.returncode == 0 else "err"

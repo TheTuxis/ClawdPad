@@ -161,6 +161,12 @@ Cada ítem tiene `label` y una acción:
 
 Los ítems `shell` aceptan un `"cwd"` opcional.
 
+### Estadísticas
+
+**Stats → Session / Today / Week** muestra modelo, tamaño del contexto, prompts, tokens y las herramientas más
+usadas. Se calcula con las transcripciones que Claude Code guarda en tu Mac ([`server/stats.py`](server/stats.py)).
+No incluye los límites del plan ni el costo.
+
 ### Skills
 
 Un ítem con `"skills": true` se completa solo con lo que Claude Code tiene en tu Mac: skills y comandos del proyecto
