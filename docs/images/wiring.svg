@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="ui-monospace,Menlo,monospace" font-size="15">
+<rect width="720" height="440" rx="14" fill="#18181b"/>
+<rect x="390" y="40" width="170" height="350" rx="10" fill="#1f2d24" stroke="#4b6b55" stroke-width="2"/>
+<rect x="430" y="105" width="90" height="170" rx="4" fill="#101010" stroke="#555"/>
+<text x="475" y="195" fill="#d97757" text-anchor="middle">LCD</text>
+<rect x="450" y="378" width="50" height="22" rx="5" fill="#9a9aa0"/><text x="475" y="420" fill="#aaa" text-anchor="middle">USB-C</text>
+<circle cx="400" cy="70" r="7" fill="#c9a227"/>
+<text x="414" y="75" fill="#8aa393" text-anchor="start" font-size="12">7</text>
+<circle cx="400" cy="106" r="7" fill="#c9a227"/>
+<text x="414" y="111" fill="#8aa393" text-anchor="start" font-size="12">8</text>
+<circle cx="400" cy="142" r="7" fill="#c9a227"/>
+<text x="414" y="147" fill="#8aa393" text-anchor="start" font-size="12">9</text>
+<circle cx="400" cy="178" r="7" fill="#c9a227"/>
+<text x="414" y="183" fill="#8aa393" text-anchor="start" font-size="12">10</text>
+<circle cx="400" cy="214" r="7" fill="#c9a227"/>
+<text x="414" y="219" fill="#8aa393" text-anchor="start" font-size="12">11</text>
+<circle cx="400" cy="250" r="7" fill="#bbbbbb"/>
+<text x="414" y="255" fill="#fff" text-anchor="start" font-size="12">G</text>
+<circle cx="400" cy="286" r="7" fill="#f7768e"/>
+<text x="414" y="291" fill="#fff" text-anchor="start" font-size="12">BAT</text>
+<circle cx="400" cy="322" r="7" fill="#c9a227"/>
+<text x="414" y="327" fill="#8aa393" text-anchor="start" font-size="12">RXD</text>
+<circle cx="400" cy="358" r="7" fill="#c9a227"/>
+<text x="414" y="363" fill="#8aa393" text-anchor="start" font-size="12">TXD</text>
+<circle cx="550" cy="70" r="7" fill="#7aa2f7"/>
+<text x="536" y="75" fill="#fff" text-anchor="end" font-size="12">6</text>
+<circle cx="550" cy="106" r="7" fill="#9ece6a"/>
+<text x="536" y="111" fill="#fff" text-anchor="end" font-size="12">5</text>
+<circle cx="550" cy="142" r="7" fill="#d97757"/>
+<text x="536" y="147" fill="#fff" text-anchor="end" font-size="12">4</text>
+<circle cx="550" cy="178" r="7" fill="#c9a227"/>
+<text x="536" y="183" fill="#8aa393" text-anchor="end" font-size="12">3</text>
+<circle cx="550" cy="214" r="7" fill="#c9a227"/>
+<text x="536" y="219" fill="#8aa393" text-anchor="end" font-size="12">2</text>
+<circle cx="550" cy="250" r="7" fill="#c9a227"/>
+<text x="536" y="255" fill="#8aa393" text-anchor="end" font-size="12">0</text>
+<circle cx="550" cy="286" r="7" fill="#c9a227"/>
+<text x="536" y="291" fill="#8aa393" text-anchor="end" font-size="12">3V3</text>
+<circle cx="550" cy="322" r="7" fill="#bbbbbb"/>
+<text x="536" y="327" fill="#fff" text-anchor="end" font-size="12">G</text>
+<circle cx="550" cy="358" r="7" fill="#c9a227"/>
+<text x="536" y="363" fill="#8aa393" text-anchor="end" font-size="12">VBUS</text>
+<rect x="40" y="120" width="70" height="70" rx="10" fill="#27272a" stroke="#d97757" stroke-width="3"/>
+<text x="75" y="160" fill="#e8e8e8" text-anchor="middle">[ &lt; ]</text>
+<text x="75" y="180" fill="#d97757" text-anchor="middle" font-size="11">GPIO4</text>
+<rect x="150" y="120" width="70" height="70" rx="10" fill="#27272a" stroke="#9ece6a" stroke-width="3"/>
+<text x="185" y="160" fill="#e8e8e8" text-anchor="middle">[ENTER]</text>
+<text x="185" y="180" fill="#9ece6a" text-anchor="middle" font-size="11">GPIO5</text>
+<rect x="260" y="120" width="70" height="70" rx="10" fill="#27272a" stroke="#7aa2f7" stroke-width="3"/>
+<text x="295" y="160" fill="#e8e8e8" text-anchor="middle">[ &gt; ]</text>
+<text x="295" y="180" fill="#7aa2f7" text-anchor="middle" font-size="11">GPIO6</text>
+<path d="M75 120 V30 H620 V142 H557" fill="none" stroke="#d97757" stroke-width="2.5"/>
+<path d="M185 120 V22 H600 V106 H557" fill="none" stroke="#9ece6a" stroke-width="2.5"/>
+<path d="M295 120 V14 H580 V70 H557" fill="none" stroke="#7aa2f7" stroke-width="2.5"/>
+<path d="M75 190 V240 H295 V190 M185 190 V240 M295 240 V424 H600 V322 H557" fill="none" stroke="#bbbbbb" stroke-width="2.5"/>
+<text x="185" y="262" fill="#bbbbbb" text-anchor="middle">common GND</text>
+<rect x="60" y="300" width="150" height="70" rx="8" fill="#27272a" stroke="#f7768e" stroke-width="2"/><text x="135" y="341" fill="#e8e8e8" text-anchor="middle">LiPo 3.7 V</text>
+<path d="M210 318 H260 V286 H393" fill="none" stroke="#f7768e" stroke-width="2.5"/><text x="232" y="311" fill="#f7768e">+</text>
+<path d="M210 352 H240 V250 H393" fill="none" stroke="#bbbbbb" stroke-width="2.5"/><text x="218" y="368" fill="#bbbbbb">-</text>
+</svg>

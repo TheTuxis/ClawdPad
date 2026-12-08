@@ -1,0 +1,142 @@
+{
+  "menu": [
+    {
+      "label": "Claude",
+      "items": [
+        {
+          "label": "Skills",
+          "items": [
+            {
+              "label": "code-review",
+              "text": "/code-review"
+            },
+            {
+              "label": "simplify",
+              "text": "/simplify"
+            },
+            {
+              "label": "security-review",
+              "text": "/security-review"
+            }
+          ]
+        },
+        {
+          "label": "Continue",
+          "text": "continue"
+        },
+        {
+          "label": "Yes",
+          "text": "yes, go ahead"
+        },
+        {
+          "label": "Commit",
+          "text": "commit the changes with a clear message"
+        },
+        {
+          "label": "Summarize",
+          "text": "summarize what you did"
+        },
+        {
+          "label": "Run tests",
+          "text": "run the tests and fix any failures"
+        },
+        {
+          "label": "Slash",
+          "items": [
+            {
+              "label": "/clear",
+              "text": "/clear"
+            },
+            {
+              "label": "/compact",
+              "text": "/compact"
+            },
+            {
+              "label": "/model",
+              "text": "/model"
+            },
+            {
+              "label": "/resume",
+              "text": "/resume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Keys",
+      "items": [
+        {
+          "label": "Esc",
+          "key": "esc"
+        },
+        {
+          "label": "Tab",
+          "key": "tab"
+        },
+        {
+          "label": "Shift+Tab",
+          "key": "shifttab"
+        },
+        {
+          "label": "Backspace",
+          "key": "backspace"
+        },
+        {
+          "label": "Left",
+          "key": "left"
+        },
+        {
+          "label": "Right",
+          "key": "right"
+        }
+      ]
+    },
+    {
+      "label": "Git",
+      "items": [
+        {
+          "label": "Status",
+          "shell": "git status -sb"
+        },
+        {
+          "label": "Last commits",
+          "shell": "git log --oneline -n 8"
+        },
+        {
+          "label": "Diff stat",
+          "shell": "git diff --stat"
+        },
+        {
+          "label": "Branches",
+          "shell": "git branch -vv | head -n 12"
+        }
+      ]
+    },
+    {
+      "label": "Mac",
+      "items": [
+        {
+          "label": "Time",
+          "shell": "date '+%a %d %b %H:%M'"
+        },
+        {
+          "label": "Battery",
+          "shell": "pmset -g batt | sed -n 2p"
+        },
+        {
+          "label": "Disk",
+          "shell": "df -h / | tail -n 1"
+        },
+        {
+          "label": "IP",
+          "shell": "ipconfig getifaddr en0"
+        },
+        {
+          "label": "Top procs",
+          "shell": "ps -Ao pcpu,comm -r | head -n 6"
+        }
+      ]
+    }
+  ]
+}

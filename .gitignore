@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+firmware/clawdpad/secrets.h
+firmware/clawdpad/build/
+server/menu.local.json
+server/key.local
+.claude/
