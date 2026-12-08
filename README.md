@@ -160,6 +160,12 @@ Each item has a `label` and one action:
 
 `shell` items accept an optional `"cwd"`.
 
+### Skills
+
+An item with `"skills": true` fills itself with what Claude Code has on your Mac: skills and commands of the
+current project, your personal ones (`~/.claude`) and one submenu per enabled plugin. It is rebuilt every time you
+open the menu. Built-in skills are not files on disk: list them in `"items"` next to it.
+
 ## Credits
 
 - [Contributors](CONTRIBUTORS.md)

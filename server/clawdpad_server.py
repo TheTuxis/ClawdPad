@@ -53,13 +53,13 @@ S = {
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _LOCAL_MENU = os.path.join(_HERE, "menu.local.json")     # tu menu personal (no se sube al repo)
 MENU_FILE = os.environ.get("CLAWDPAD_MENU") or (_LOCAL_MENU if os.path.exists(_LOCAL_MENU) else os.path.join(_HERE, "menu.json"))
-MAX_NODES = 64
+MAX_NODES = 128                   # el firmware usa el mismo limite
 MAX_PER_LEVEL = 24
 RUN_TIMEOUT = 20
 OUT_COLS = 28                     # columnas que entran en la pantalla
 OUT_LINES = 32
 
-MENU = {"ver": "0", "nodes": [], "mtime": None}   # menu aplanado (se recarga si menu.json cambia)
+MENU = {"ver": "0", "nodes": []}                  # menu aplanado (se rearma cada vez que la placa lo pide)
 RUN = {"status": "none", "title": "", "lines": []}  # resultado de la ultima accion: none|run|ok|err
 
 
@@ -211,6 +211,136 @@ def on_key(k):
             set_state("working")                   # aprobaste: sigue trabajando
 
 
+# ───────────────────────── skills instalados en Claude Code ─────────────────────────
+# Un item del menu con "skills": true se completa solo con lo que haya en esta compu:
+# skills y comandos del proyecto actual, los personales (~/.claude) y los de los plugins activos.
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,60}$")   # es lo que se va a tipear: nada raro
+
+
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _frontmatter(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            head = f.read(4096)
+    except OSError:
+        return {}
+    if not head.startswith("---"):
+        return {}
+    block = head[3:].split("\n---", 1)[0]
+    return {k: v.strip().strip("'\"") for k, v in re.findall(r"^([A-Za-z-]+):(.*)$", block, re.M)}
+
+
+def _scan(base):
+    """Nombres invocables con /nombre dentro de una carpeta .claude o de un plugin."""
+    found = []
+    for folder in ("skills", "commands"):
+        root = os.path.join(base, folder)
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+            depth = os.path.relpath(dirpath, root).count(os.sep) + (dirpath != root)
+            if depth >= (1 if folder == "skills" else 3):
+                dirnames[:] = []
+            for fn in filenames:
+                if folder == "skills" and (fn != "SKILL.md" or depth != 1):
+                    continue
+                if folder == "commands" and not fn.endswith(".md"):
+                    continue
+                path = os.path.join(dirpath, fn)
+                meta = _frontmatter(path)
+                if meta.get("user-invocable", "").lower() == "false":
+                    continue
+                name = os.path.basename(dirpath) if folder == "skills" else fn[:-3]
+                if folder == "skills" and SAFE_NAME.match(meta.get("name", "")):
+                    name = meta["name"]
+                if SAFE_NAME.match(name):
+                    found.append(name)
+    return sorted(set(found), key=str.lower)
+
+
+def _project_dirs(cwd):
+    """Carpetas .claude desde la actual hasta la raiz del repositorio."""
+    home = os.path.expanduser("~")
+    d = os.path.abspath(cwd)
+    while d != home and d != os.path.dirname(d):
+        yield os.path.join(d, ".claude")
+        if os.path.exists(os.path.join(d, ".git")):
+            break
+        d = os.path.dirname(d)
+
+
+def discover_skills(cwd):
+    """Items de menu: primero proyecto y personales, despues un submenu por plugin."""
+    home = os.path.join(os.path.expanduser("~"), ".claude")
+    projects = list(_project_dirs(cwd))
+    names = []
+    for base in projects + [home]:
+        names += [n for n in _scan(base) if n not in names]
+    items = [{"label": n, "text": "/" + n} for n in names]
+
+    enabled = {}
+    settings = [os.path.join(home, "settings.json")]
+    for base in reversed(projects):
+        settings += [os.path.join(base, "settings.json"), os.path.join(base, "settings.local.json")]
+    for path in settings:
+        value = _read_json(path).get("enabledPlugins")
+        if isinstance(value, dict):
+            enabled.update(value)
+    installed = _read_json(os.path.join(home, "plugins", "installed_plugins.json")).get("plugins", {})
+    here = os.path.abspath(cwd) + os.sep
+    for key, entries in sorted(installed.items()):
+        if not enabled.get(key):
+            continue
+        plugin = key.split("@")[0]
+        for e in entries if isinstance(entries, list) else [entries]:
+            owner = e.get("projectPath")
+            if owner and not here.startswith(os.path.abspath(owner) + os.sep):
+                continue
+            sub = [{"label": n, "text": f"/{plugin}:{n}"} for n in _scan(e.get("installPath", ""))
+                   if SAFE_NAME.match(plugin) and len(plugin) + len(n) < 68]
+            if sub:
+                items.append({"label": plugin, "items": sub})
+                break
+    return items
+
+
+def _count(items):
+    return sum(1 + _count(i["items"]) if isinstance(i.get("items"), list) else 1 for i in items)
+
+
+def expand_skills(items, cwd, budget):
+    """Reemplaza los "skills": true por submenus, sin pasarse del limite de la placa."""
+    out = []
+    for it in items:
+        if it.get("skills"):
+            own = list(it.get("items") or [])
+            have = {i.get("text") for i in own}
+            for found in discover_skills(cwd):
+                if found.get("text") is not None and found["text"] in have:
+                    continue
+                if isinstance(found.get("items"), list):
+                    found = dict(found, items=found["items"][:max(0, min(MAX_PER_LEVEL, budget[0] - 1))])
+                    if not found["items"]:
+                        continue
+                cost = _count([found])
+                if cost > budget[0] or len(own) >= MAX_PER_LEVEL:
+                    print("skills: no entran todos en el menu de la placa", flush=True)
+                    break
+                budget[0] -= cost
+                own.append(found)
+            it = {"label": it.get("label", "Skills"), "items": own or [{"label": "(none)", "items": []}]}
+        elif isinstance(it.get("items"), list):
+            it = dict(it, items=expand_skills(it["items"], cwd, budget))
+        out.append(it)
+    return out
+
+
 # ───────────────────────── menu configurable ─────────────────────────
 def _flatten(items, parent, nodes):
     count = 0
@@ -238,26 +368,22 @@ def _flatten(items, parent, nodes):
 
 
 def load_menu():
-    """Lee menu.json (se recarga solo cuando cambia) y lo aplana en una lista de nodos."""
-    try:
-        mtime = os.stat(MENU_FILE).st_mtime
-    except OSError:
-        mtime = None
+    """Lee menu.json, completa los skills del proyecto actual y lo aplana en una lista de nodos."""
     with LOCK:
-        if MENU["mtime"] == mtime and MENU["nodes"]:
-            return
+        cwd = S["cwd"]
     nodes = []
     try:
         with open(MENU_FILE, encoding="utf-8") as f:
             data = json.load(f)
         items = data.get("menu", data) if isinstance(data, dict) else data
+        items = expand_skills(items, cwd, [max(0, MAX_NODES - _count(items))])
         _flatten(items, 0, nodes)
-    except (OSError, ValueError, AttributeError) as e:
+    except (OSError, ValueError, AttributeError, TypeError, KeyError) as e:
         nodes = [{"id": 1, "parent": 0, "label": "menu.json error", "kind": "t", "arg": "", "shell": "", "cwd": ""}]
         print("menu.json:", e, flush=True)
     ver = hashlib.md5(json.dumps([[n["id"], n["parent"], n["label"], n["kind"], n["arg"], n["shell"]] for n in nodes]).encode()).hexdigest()[:8]
     with LOCK:
-        MENU.update(ver=ver, nodes=nodes, mtime=mtime)
+        MENU.update(ver=ver, nodes=nodes)
 
 
 def render_menu():

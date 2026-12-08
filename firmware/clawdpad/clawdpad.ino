@@ -169,7 +169,7 @@ static void parseState(const String &body) {
 
 
 // ───────────────────────── menu (viene de server/menu.json) ─────────────────────────
-#define MAX_NODES 64
+#define MAX_NODES 128
 struct Node { uint8_t id, parent; char kind; char label[24]; char arg[72]; };
 static Node nodes[MAX_NODES];
 static uint8_t nNodes = 0;
@@ -202,6 +202,7 @@ static bool fetchMenu(const char *host) {
     strlcpy(nd.label, line.substring(p3 + 1, p4).c_str(), sizeof(nd.label));
     strlcpy(nd.arg, line.substring(p4 + 1).c_str(), sizeof(nd.arg));
   }
+  if (n == nNodes && !strcmp(ver, menuVer)) return true;   // sin cambios: no moverte de donde estas
   portENTER_CRITICAL(&mux);
   memcpy(nodes, tmp, sizeof(Node) * n);
   nNodes = n;

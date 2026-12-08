@@ -5,6 +5,7 @@
       "items": [
         {
           "label": "Skills",
+          "skills": true,
           "items": [
             {
               "label": "code-review",
