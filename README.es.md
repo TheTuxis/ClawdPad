@@ -164,7 +164,8 @@ Los ítems `shell` aceptan un `"cwd"` opcional.
 ### Skills
 
 Un ítem con `"skills": true` se completa solo con lo que Claude Code tiene en tu Mac: skills y comandos del proyecto
-actual, los personales (`~/.claude`) y un submenú por cada plugin activo. Se rearma cada vez que abres el menú.
+actual, los personales (`~/.claude`) y los de los plugins activos (agrupados en un submenú por plugin solo si no
+entran todos en una lista de 24). Se rearma cada vez que abres el menú, o cuando eliges **Refresh** dentro de Skills.
 Los skills integrados no son archivos en disco: agrégalos en `"items"` al lado.
 
 ## Créditos

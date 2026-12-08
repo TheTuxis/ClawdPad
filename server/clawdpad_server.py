@@ -319,9 +319,14 @@ def expand_skills(items, cwd, budget):
     out = []
     for it in items:
         if it.get("skills"):
-            own = list(it.get("items") or [])
+            own = [{"label": "Refresh", "refresh": True}] + list(it.get("items") or [])   # volver a buscar desde el control
+            budget[0] -= 1
             have = {i.get("text") for i in own}
-            for found in discover_skills(cwd):
+            skills = discover_skills(cwd)
+            flat = [leaf for s in skills for leaf in (s["items"] if "items" in s else [s])]
+            if len(own) + len(flat) <= MAX_PER_LEVEL:       # entran todos: una sola lista, sin submenus
+                skills = flat
+            for found in skills:
                 if found.get("text") is not None and found["text"] in have:
                     continue
                 if isinstance(found.get("items"), list):
@@ -334,7 +339,7 @@ def expand_skills(items, cwd, budget):
                     break
                 budget[0] -= cost
                 own.append(found)
-            it = {"label": it.get("label", "Skills"), "items": own or [{"label": "(none)", "items": []}]}
+            it = {"label": it.get("label", "Skills"), "items": own}
         elif isinstance(it.get("items"), list):
             it = dict(it, items=expand_skills(it["items"], cwd, budget))
         out.append(it)
@@ -353,6 +358,9 @@ def _flatten(items, parent, nodes):
             node["kind"] = "m"
             nodes.append(node)
             _flatten(it["items"], node["id"], nodes)
+        elif it.get("refresh"):
+            node["kind"] = "u"
+            nodes.append(node)
         elif it.get("shell"):
             node["kind"], node["shell"] = "r", str(it["shell"])
             nodes.append(node)

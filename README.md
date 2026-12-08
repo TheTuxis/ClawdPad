@@ -163,8 +163,9 @@ Each item has a `label` and one action:
 ### Skills
 
 An item with `"skills": true` fills itself with what Claude Code has on your Mac: skills and commands of the
-current project, your personal ones (`~/.claude`) and one submenu per enabled plugin. It is rebuilt every time you
-open the menu. Built-in skills are not files on disk: list them in `"items"` next to it.
+current project, your personal ones (`~/.claude`) and those of enabled plugins (grouped in one submenu per
+plugin only if they do not all fit in one list of 24). It is rebuilt every time you
+open the menu, or on demand with the **Refresh** entry inside Skills. Built-in skills are not files on disk: list them in `"items"` next to it.
 
 ## Credits
 

@@ -53,8 +53,33 @@
               "text": "/compact"
             },
             {
-              "label": "/model",
-              "text": "/model"
+              "label": "Model",
+              "items": [
+                {
+                  "label": "Opus",
+                  "text": "/model opus"
+                },
+                {
+                  "label": "Sonnet",
+                  "text": "/model sonnet"
+                },
+                {
+                  "label": "Haiku",
+                  "text": "/model haiku"
+                },
+                {
+                  "label": "Fable",
+                  "text": "/model fable"
+                },
+                {
+                  "label": "Default",
+                  "text": "/model default"
+                },
+                {
+                  "label": "Pick list",
+                  "text": "/model"
+                }
+              ]
             },
             {
               "label": "/resume",
@@ -67,6 +92,18 @@
     {
       "label": "Keys",
       "items": [
+        {
+          "label": "Enter",
+          "key": "enter"
+        },
+        {
+          "label": "Up",
+          "key": "up"
+        },
+        {
+          "label": "Down",
+          "key": "down"
+        },
         {
           "label": "Esc",
           "key": "esc"

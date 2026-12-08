@@ -175,6 +175,7 @@ static Node nodes[MAX_NODES];
 static uint8_t nNodes = 0;
 static char menuVer[12] = "";
 static volatile uint32_t menuGen = 0;      // sube cada vez que llega un menu nuevo
+static volatile uint32_t menuFetches = 0;  // sube en cada descarga correcta, haya cambios o no
 static volatile bool wantMenu = true;      // pedir el menu al servidor
 static volatile int pendingRun = 0;        // id de la accion a ejecutar en la compu
 static volatile bool runAck = false;       // el servidor ya empezo/termino la accion
@@ -202,12 +203,13 @@ static bool fetchMenu(const char *host) {
     strlcpy(nd.label, line.substring(p3 + 1, p4).c_str(), sizeof(nd.label));
     strlcpy(nd.arg, line.substring(p4 + 1).c_str(), sizeof(nd.arg));
   }
-  if (n == nNodes && !strcmp(ver, menuVer)) return true;   // sin cambios: no moverte de donde estas
+  if (n == nNodes && !strcmp(ver, menuVer)) { menuFetches++; return true; }   // sin cambios: no moverte de donde estas
   portENTER_CRITICAL(&mux);
   memcpy(nodes, tmp, sizeof(Node) * n);
   nNodes = n;
   strlcpy(menuVer, ver, sizeof(menuVer));
   menuGen++;
+  menuFetches++;
   portEXIT_CRITICAL(&mux);
   return true;
 }
@@ -359,6 +361,12 @@ static Screen screen = SC_MAIN;
 static uint8_t curParent = 0, lvl[MENU_MAX_ITEMS], lvlN = 0, sel = 0, resScroll = 0;
 static uint32_t seenGen = 0;
 static char resTitle[24] = "";
+// camino abierto (por nombre), para quedarte en el mismo submenu cuando el menu cambia
+static char path[6][24];
+static uint8_t depth = 0;
+// "Refresh": volver a buscar los skills instalados en la compu
+static uint32_t refreshAt = 0, refreshMark = 0;    // refreshAt != 0: esperando respuesta
+static char refreshNote[30] = "";
 
 static void buildLevel() {
   lvlN = 0;
@@ -373,6 +381,9 @@ static void menuOpen() {
   screen = SC_MENU;
   curParent = 0;
   sel = 0;
+  depth = 0;
+  refreshAt = 0;
+  refreshNote[0] = 0;
   wantMenu = true;                                  // refrescar por si cambiaste menu.json
   buildLevel();
 }
@@ -380,6 +391,8 @@ static void menuOpen() {
 static void menuBack() {
   if (curParent == 0) { screen = SC_MAIN; return; }
   uint8_t id = curParent;
+  if (depth) depth--;
+  refreshNote[0] = 0;
   portENTER_CRITICAL(&mux);
   for (int i = 0; i < nNodes; i++) if (nodes[i].id == id) { curParent = nodes[i].parent; break; }
   portEXIT_CRITICAL(&mux);
@@ -394,7 +407,19 @@ static void menuSelect() {
   portENTER_CRITICAL(&mux);
   nd = nodes[lvl[sel]];
   portEXIT_CRITICAL(&mux);
-  if (nd.kind == 'm') { curParent = nd.id; sel = 0; buildLevel(); }
+  if (nd.kind == 'm') {
+    if (depth < 6) strlcpy(path[depth++], nd.label, sizeof(path[0]));
+    curParent = nd.id;
+    sel = 0;
+    refreshNote[0] = 0;
+    buildLevel();
+  }
+  else if (nd.kind == 'u') {                        // pedir de nuevo el menu: el servidor rebusca los skills
+    refreshMark = menuFetches;
+    refreshAt = millis() | 1;
+    refreshNote[0] = 0;
+    wantMenu = true;
+  }
   else if (nd.kind == 'k') { sendKey(nd.arg); screen = SC_MAIN; }
   else if (nd.kind == 't') { sendText(nd.arg); screen = SC_MAIN; }
   else if (nd.kind == 'r') {                        // se ejecuta en la compu; el resultado vuelve en /state
@@ -410,7 +435,39 @@ static void menuSelect() {
 static void menuKey(int i) {
   if (i == 1) { menuSelect(); return; }
   if (!lvlN) return;
+  refreshNote[0] = 0;
   sel = i == 0 ? (sel + lvlN - 1) % lvlN : (sel + 1) % lvlN;
+}
+
+static void reopenPath() {                          // tras un menu nuevo: volver al mismo submenu
+  uint8_t parent = 0, d = 0;
+  portENTER_CRITICAL(&mux);
+  for (; d < depth; d++) {
+    int found = -1;
+    for (int i = 0; i < nNodes; i++)
+      if (nodes[i].parent == parent && nodes[i].kind == 'm' && !strcmp(nodes[i].label, path[d])) { found = i; break; }
+    if (found < 0) break;
+    parent = nodes[found].id;
+  }
+  portEXIT_CRITICAL(&mux);
+  depth = d;
+  curParent = parent;
+  sel = 0;
+  buildLevel();
+}
+
+static int countSkills() {                          // textos en este nivel y en los submenus de plugins
+  int n = 0;
+  portENTER_CRITICAL(&mux);
+  for (int i = 0; i < nNodes; i++) {
+    if (nodes[i].kind != 't') continue;
+    uint8_t p = nodes[i].parent;
+    if (p != curParent)
+      for (int j = 0; j < nNodes; j++) if (nodes[j].id == p) { p = nodes[j].parent; break; }
+    if (p == curParent) n++;
+  }
+  portEXIT_CRITICAL(&mux);
+  return n;
 }
 
 static void fillMenuView(MenuView &m) {
@@ -440,6 +497,8 @@ static void fillMenuView(MenuView &m) {
   strlcpy(m.crumb, cl > 22 ? crumb + cl - 22 : crumb, sizeof(m.crumb));
   const char *what = !kind ? "" : *kind == 'm' ? "Enter: open" : *kind == 'r' ? "Enter: run" : *kind == 'k' ? "Enter: key" : "Enter: send";
   snprintf(m.hint, sizeof(m.hint), "%s | hold < back", what);
+  if (kind && *kind == 'u')
+    strlcpy(m.hint, refreshAt ? "Searching skills..." : refreshNote[0] ? refreshNote : "Enter: search skills", sizeof(m.hint));
 }
 
 // ───────────────────────── elegir servidor / escribir IP ─────────────────────────
@@ -672,7 +731,14 @@ void loop() {
     if (screen == SC_SERVER && serverOk) screen = SC_MAIN;  // volvio la conexion
     choosing = screen == SC_SERVER || screen == SC_IP;
 
-    if (seenGen != menuGen) { seenGen = menuGen; curParent = 0; sel = 0; buildLevel(); }
+    if (seenGen != menuGen) { seenGen = menuGen; reopenPath(); }
+    if (refreshAt && menuFetches != refreshMark) {
+      refreshAt = 0;
+      snprintf(refreshNote, sizeof(refreshNote), "%d skills loaded", countSkills());
+    } else if (refreshAt && now - refreshAt > 6000) {
+      refreshAt = 0;
+      strlcpy(refreshNote, "No answer from server", sizeof(refreshNote));
+    }
     if (screen != SC_MAIN && curMode == UI_PERMISSION) screen = SC_MAIN;   // un aviso de permiso tiene prioridad
     if (screen == SC_MENU) {
       static MenuView mv;
